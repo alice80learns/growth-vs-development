@@ -1,5 +1,7 @@
 # Growth vs. Development
 
+[![CI](https://github.com/alice80learns/growth-vs-development/actions/workflows/ci.yml/badge.svg)](https://github.com/alice80learns/growth-vs-development/actions/workflows/ci.yml)
+
 **Does GDP growth translate into broad-based development (less poverty, a fairer share for the poorest, better jobs, better living standards, longer lives) in Nigeria, Kenya, Ghana, Rwanda and South Africa, 2000–2025?**
 
 An end-to-end ELT pipeline: World Bank API → Python → BigQuery → dbt → Jupyter.
@@ -71,6 +73,8 @@ Countries, years and indicators are set in [`config/indicators.yml`](config/indi
 
 Plus 7 pytest unit tests for the ingestion code (combining pages, turning API records into rows, keeping nulls), which run without calling the API.
 
+**CI:** GitHub Actions runs the unit tests and validates the whole dbt project (`dbt parse`) on every pull request and every push to `main`. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
 ## Findings
 
 Full analysis, with one chart per question: [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb).
@@ -129,7 +133,7 @@ Averages are over 2000–2025. Poverty and the poorest 20%'s share compare each 
 6. **The poorest 20%'s share mixes income and consumption,** depending on each country's survey, so compare changes within a country rather than levels across countries.
 7. **Rwanda's electricity jump after 2021** (49% → 72%) may reflect a change in what counts as access, such as off-grid solar.
 
-**Next steps:** investigate Kenya's puzzle (the poorest's share and GDP per person rose, but poverty didn't fall), schedule the pipeline monthly with Airflow, and run the tests in CI on every pull request.
+**Next steps:** investigate Kenya's puzzle (the poorest's share and GDP per person rose, but poverty didn't fall), schedule the pipeline monthly with Airflow, and run the full `dbt build` in CI against a separate BigQuery dataset.
 
 ## How to run it
 
