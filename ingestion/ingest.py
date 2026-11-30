@@ -1,6 +1,6 @@
 """Extract World Bank indicators and load them, unchanged, into BigQuery.
 
-Run from the growth_vs_econdev folder:
+Run from the repo root:
     python -m ingestion.ingest
 
 This is the "EL" of ELT: no cleaning happens here. Each API record is stored

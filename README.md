@@ -137,13 +137,15 @@ Averages are over 2000–2025. Poverty and the poorest 20%'s share compare each 
 
 ```bash
 # 1. Install
-cd growth_vs_econdev
+git clone https://github.com/alice80learns/growth-vs-development.git
+cd growth-vs-development
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # 2. Log in to Google Cloud (dbt and the Python code use these credentials)
 gcloud auth application-default login
-# Then set your own project id in config/indicators.yml and econdev_dbt/profiles.yml,
+# Then set your own project id in config/indicators.yml, econdev_dbt/profiles.yml
+# and econdev_dbt/models/staging/_worldbank__sources.yml (database:),
 # and create two datasets in BigQuery (location US): raw and dbt_dev
 
 # 3. Extract and load: World Bank API -> BigQuery raw
@@ -156,7 +158,7 @@ dbt source freshness        # is the raw data recent enough?
 dbt build                   # 4 models + 48 tests
 dbt docs generate && dbt docs serve    # docs site with the lineage graph
 
-# 5. Unit tests for the ingestion code (from growth_vs_econdev/)
+# 5. Unit tests for the ingestion code (from the repo root)
 cd .. && python -m pytest tests -v
 
 # 6. The analysis
@@ -168,7 +170,7 @@ If `dbt deps` fails with an SSL certificate error on macOS, run `export SSL_CERT
 ## Project layout
 
 ```
-growth_vs_econdev/
+growth-vs-development/
 ├── config/indicators.yml      # scope: countries, years, indicators, BigQuery target
 ├── ingestion/                 # extract + load (API client, loader)
 ├── tests/                     # pytest unit tests for ingestion
@@ -181,7 +183,7 @@ growth_vs_econdev/
 │   ├── exploratory.ipynb      # Phase 1: understanding the API before building
 │   └── analysis.ipynb         # the findings
 ├── docs/                      # README images, demo walkthrough
-└── LEARNING_NOTES.md          # concepts, decisions and interview Q&A per phase
+└── ENGINEERING_NOTES.md       # how it was built: concepts, decisions and problems hit, per phase
 ```
 
 **Walkthrough:** [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) traces one number from the final chart back to the raw API record.

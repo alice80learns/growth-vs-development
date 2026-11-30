@@ -1,4 +1,4 @@
-"""Tests for the ingestion code. Run from the growth_vs_econdev folder:
+"""Tests for the ingestion code. Run from the repo root:
 
     python -m pytest tests -v
 
