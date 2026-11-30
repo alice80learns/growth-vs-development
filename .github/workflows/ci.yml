@@ -1,0 +1,39 @@
+# Runs on every pull request and every push to main.
+# Checks everything that doesn't need a warehouse connection:
+#   1. Python unit tests for the ingestion code (no API calls)
+#   2. dbt parse: every model, YAML file, source and test definition is valid
+# The data tests themselves need BigQuery, so they run with `dbt build` locally.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests (ingestion)
+        run: python -m pytest tests -v
+
+      - name: Install dbt packages
+        working-directory: econdev_dbt
+        run: dbt deps
+
+      - name: Validate dbt project
+        working-directory: econdev_dbt
+        # parse reads profiles.yml but never connects, so no credentials are needed
+        run: dbt parse

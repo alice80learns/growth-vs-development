@@ -13,6 +13,7 @@ How this project was built, phase by phase: the key concepts, the decisions and 
 - [Phase 6: Analysis notebook](#phase-6-analysis-notebook)
 - [Phase 7: README and demo](#phase-7-readme-and-demo)
 - [Extension: five more indicators](#extension-five-more-indicators)
+- [Continuous integration](#continuous-integration)
 - [Glossary](#glossary)
 
 ---
@@ -450,6 +451,25 @@ Changed: `config/indicators.yml`, the staging `CASE`, the pivot, both marts, the
 | The pivot silently dropping a new column's values | The custom pivot test now counts all 9 indicators |
 | Definition changes inside a series (Rwanda's electricity jump after 2021) | Flagged in the notebook and README limitations |
 | Comparing income-based and consumption-based surveys | Compare changes within a country, not levels across countries |
+
+## Continuous integration
+
+**In one sentence:** every pull request is checked automatically by GitHub Actions before it can be merged, so a broken change is caught before it reaches `main`.
+
+### What runs
+
+| Step | What it catches |
+| --- | --- |
+| `python -m pytest tests -v` | Bugs in the ingestion code: paging, record-to-row mapping, null handling |
+| `dbt deps` then `dbt parse` | Broken SQL references, invalid YAML, tests pointing at columns or models that don't exist |
+
+### Key concepts
+
+**1. CI checks what can be checked without the warehouse.** `dbt parse` reads `profiles.yml` but never connects, so it needs no credentials. The 48 data tests need BigQuery, so they still run with `dbt build` locally.
+
+**2. No secrets in CI yet.** Running `dbt build` in CI would need a service account with access to BigQuery, ideally through Workload Identity Federation (no long-lived key stored on GitHub), and a separate `dbt_ci` dataset so CI never overwrites development tables.
+
+**3. The badge is a promise.** The README badge shows whether `main` currently passes. A red badge on a portfolio project is worse than no badge, so fix failures promptly.
 
 ## Glossary
 
